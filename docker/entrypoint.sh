@@ -7,8 +7,10 @@ if [ ! -f "/app/config/config.yaml" ] || [ ! -f "/app/config/frequency_words.txt
     exit 1
 fi
 
-# 保存环境变量
-env >> /etc/environment
+# Export environment variables for cron jobs (exclude sensitive values from file)
+# Only save non-sensitive env vars needed by the application runtime.
+# Sensitive vars (tokens, passwords) are passed directly via Docker environment.
+env | grep -v -E '(PASSWORD|TOKEN|WEBHOOK_URL|NTFY_TOKEN|EMAIL_FROM|EMAIL_TO)' >> /etc/environment 2>/dev/null || true
 
 case "${RUN_MODE:-cron}" in
 "once")
