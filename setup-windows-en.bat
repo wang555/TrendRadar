@@ -21,7 +21,22 @@ if %errorlevel% neq 0 (
     pause
     exit /b 1
 )
-echo Python OK
+for /f "tokens=2" %%v in ('python --version 2^>^&1') do set "PY_VER=%%v"
+for /f "tokens=1,2 delims=." %%a in ("%PY_VER%") do (
+    if %%a lss 3 (
+        echo [ERROR] Python %%a.%%b detected, but Python 3.10+ is required.
+        echo Download: https://www.python.org/downloads/
+        pause
+        exit /b 1
+    )
+    if %%a equ 3 if %%b lss 10 (
+        echo [ERROR] Python %%a.%%b detected, but Python 3.10+ is required.
+        echo Download: https://www.python.org/downloads/
+        pause
+        exit /b 1
+    )
+)
+echo Python %PY_VER% OK
 echo:
 
 REM Check UV
@@ -34,8 +49,17 @@ if %errorlevel% neq 0 (
     REM Use Bypass execution policy
     powershell -ExecutionPolicy Bypass -Command "irm https://astral.sh/uv/install.ps1 | iex"
     
-    if %errorlevel% neq 0 (
-        echo [ERROR] UV installation failed
+    REM Verify UV installation by checking if uv is now available
+    set "UV_FOUND=0"
+    where uv >nul 2>&1 && set "UV_FOUND=1"
+    if "!UV_FOUND!"=="0" (
+        REM Also check common install location
+        if exist "%USERPROFILE%\.local\bin\uv.exe" (
+            set "UV_FOUND=1"
+        )
+    )
+    if "!UV_FOUND!"=="0" (
+        echo [ERROR] UV installation failed or UV is not on PATH
         echo:
         echo Please install UV manually:
         echo   Method 1: Visit https://docs.astral.sh/uv/getting-started/installation/
@@ -50,7 +74,7 @@ if %errorlevel% neq 0 (
     echo   1. Close this window
     echo   2. Reopen Command Prompt or PowerShell
     echo   3. Navigate to project directory: cd "%PROJECT_ROOT%"
-    echo   4. Run this script again: setup-windows.bat
+    echo   4. Run this script again: setup-windows-en.bat
     echo:
     pause
     exit /b 0
@@ -59,6 +83,14 @@ if %errorlevel% neq 0 (
     uv --version
 )
 echo:
+
+REM Check pyproject.toml exists before installing
+if not exist "pyproject.toml" (
+    echo [ERROR] pyproject.toml not found in %PROJECT_ROOT%
+    echo Please make sure you are running this script from the TrendRadar project root.
+    pause
+    exit /b 1
+)
 
 echo [2/3] Installing project dependencies...
 echo:
@@ -80,10 +112,8 @@ echo:
 echo [3/3] Checking configuration file...
 if not exist "config\config.yaml" (
     echo [WARNING] Configuration file not found: config\config.yaml
-    if exist "config\config.example.yaml" (
-        echo Tip: Example config found, please copy and modify:
-        echo   copy config\config.example.yaml config\config.yaml
-    )
+    echo Please create config\config.yaml before running the MCP server.
+    echo Refer to the project documentation for the required configuration format.
     echo:
 )
 
