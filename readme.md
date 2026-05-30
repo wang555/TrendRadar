@@ -858,7 +858,7 @@ frequency_words.txt 文件增加了一个【必须词】功能，使用 + 号
 
    ```json
    {
-     "message_type": "text",
+     "msg_type": "text",
      "content": {
        "total_titles": "{{内容}}",
        "timestamp": "{{内容}}",
@@ -896,7 +896,7 @@ frequency_words.txt 文件增加了一个【必须词】功能，使用 + 号
 
    ```json
    {
-     "message_type": "text",
+     "msg_type": "text",
      "content": {
        "total_titles": "{{内容}}",
        "timestamp": "{{内容}}",
@@ -1209,8 +1209,8 @@ docker run -d --name trend-radar \
    wget https://raw.githubusercontent.com/sansan0/TrendRadar/master/config/frequency_words.txt -P config/
    
    # 下载 docker-compose 配置
-   wget https://raw.githubusercontent.com/sansan0/TrendRadar/master/docker/.env
-   wget https://raw.githubusercontent.com/sansan0/TrendRadar/master/docker/docker-compose.yml
+   wget https://raw.githubusercontent.com/sansan0/TrendRadar/master/docker/.env -P docker/
+   wget https://raw.githubusercontent.com/sansan0/TrendRadar/master/docker/docker-compose.yml -P docker/
    ```
 
 完成后的目录结构应该是：
@@ -1227,11 +1227,12 @@ docker run -d --name trend-radar \
 2. **配置文件说明**:
    - `config/config.yaml` - 应用主配置（报告模式、推送设置等）
    - `config/frequency_words.txt` - 关键词配置（设置你关心的热点词汇）
-   - `.env` - 环境变量配置（webhook URLs 和定时任务）
+   - `docker/.env` - 环境变量配置（webhook URLs 和定时任务）
 
 3. **启动服务**:
    ```bash
-   # 拉取最新镜像并启动
+   # 进入 docker 目录，拉取最新镜像并启动
+   cd docker
    docker-compose pull
    docker-compose up -d
    ```
