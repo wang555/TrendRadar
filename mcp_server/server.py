@@ -564,7 +564,7 @@ async def trigger_crawl(
 def run_server(
     project_root: Optional[str] = None,
     transport: str = 'stdio',
-    host: str = '0.0.0.0',
+    host: str = '127.0.0.1',
     port: int = 3333
 ):
     """
@@ -573,7 +573,8 @@ def run_server(
     Args:
         project_root: 项目根目录路径
         transport: 传输模式，'stdio' 或 'http'
-        host: HTTP模式的监听地址，默认 0.0.0.0
+        host: HTTP模式的监听地址，默认 127.0.0.1（仅本地访问）
+              如需远程访问，请显式指定 --host 0.0.0.0 并配合防火墙/认证
         port: HTTP模式的监听端口，默认 3333
     """
     # 初始化工具实例
@@ -672,8 +673,8 @@ Cherry Studio 配置示例:
     )
     parser.add_argument(
         '--host',
-        default='0.0.0.0',
-        help='HTTP模式的监听地址，默认 0.0.0.0'
+        default='127.0.0.1',
+        help='HTTP模式的监听地址，默认 127.0.0.1（仅本地访问，使用 0.0.0.0 暴露到网络）'
     )
     parser.add_argument(
         '--port',
